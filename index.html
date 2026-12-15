@@ -10,15 +10,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-  <script>
-document.querySelectorAll('.top nav a').forEach(function(a){
-  a.addEventListener('click', function(){
-    var n = a.parentElement;
-    var left = a.getBoundingClientRect().left - n.getBoundingClientRect().left + n.scrollLeft;
-    n.scrollTo({ left: left - n.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' });
-  });
-});
-</script>
 </body>
 <body>
 
