@@ -216,3 +216,17 @@ section#time, #time.sec{background:#141744 !important}
 .tlw{background:none;scrollbar-width:none}
 .tlw::-webkit-scrollbar{display:none}
 .tlband .hint{color:var(--azul-escuro)}
+
+/* Nosso time: azul-escuro, nomes claros, amarelo claro e separadores */
+section#time, #time.sec{background:#141744 !important}
+#time .eyebrow{color:var(--amarelo)}
+#time h2,#time h4,#time .pc h4,#time .dir .head h3,#time .lg figure{color:#fff}
+#time .dl{color:#E2CB79;font-weight:900}
+#time .dirrow{border-bottom:1px solid rgba(226,203,121,.5)}
+#time .dirrow:last-child{border-bottom:0}
+#time .legenda{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin:0 0 32px;color:#8E97DA;font:700 .9rem/1.3 var(--f-b)}
+#time .legenda span{display:flex;align-items:center;gap:10px}
+#time .legenda b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
+#time .legenda .ic-c,#time .legenda .ic-m{background:#2D3A91}
+#time .legenda svg{width:16px;height:16px;fill:#F8C026}
+#time .legenda .ic-m svg path{fill:#F8C026}
