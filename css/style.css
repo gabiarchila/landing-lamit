@@ -66,7 +66,7 @@ h1,h2,h3,h4{font-family:var(--f-d);line-height:1.1}
 .nf span{display:block;margin-top:8px;font:800 clamp(1.1rem,2.4vw,1.5rem) var(--f-d);color:var(--amarelo)}
 
 /* transicao coruja */
-.boom{height:150vh;position:relative}
+.boom{height:170vh;position:relative}
 .boomin{position:sticky;top:0;height:100vh;overflow:hidden}
 #soco{position:absolute;left:50%;top:50%;width:min(36vmin,300px);transform:translate(-50%,-50%) scale(.8);opacity:1}
 .ring{position:absolute;left:50%;top:50%;width:70vmin;height:70vmin;margin:-35vmin 0 0 -35vmin;border-radius:50%;background:radial-gradient(circle,#F8C026 0 40%,rgba(248,192,38,0) 70%);opacity:0;transform:scale(0)}
@@ -231,3 +231,8 @@ section#time, #time.sec{background:#141744 !important}
 .tlbtn:hover svg,.tlbtn:focus-visible svg{fill:rgba(255,255,255,.9)}
 .tlbtn.prev{left:12px}
 .tlbtn.next{right:12px}
+
+/* foguete: anda rápido e desacelera ao chegar no marco */
+.rk{transition:left .9s cubic-bezier(.16,1,.3,1)}
+/* enquanto você arrasta com o dedo ou o mouse, o foguete acompanha sem atraso */
+.tlw.drag .rk{transition:none}
