@@ -212,3 +212,7 @@ footer{padding-block:40px;text-align:center;color:var(--muted);font-size:.9rem}
 .tlw{scroll-snap-type:x mandatory}
 .tlw.drag{scroll-snap-type:none}
 .n{scroll-snap-align:center}
+
+/* menu no celular: o item clicado fica centralizado */
+.top nav{scroll-snap-type:x mandatory;scroll-behavior:smooth}
+.top nav a{scroll-snap-align:center}
