@@ -208,4 +208,10 @@ footer{padding-block:40px;text-align:center;color:var(--muted);font-size:.9rem}
 .top img{flex:0 0 auto;width:auto;height:36px;max-width:none;object-fit:contain}
 @media(max-width:600px){.top img{height:30px}}
 
+/* Trajetória: o degradê vai para a seção inteira, incluindo o texto de instrução */
+#trajetoria{background:var(--g-hero)}
+#trajetoria .tlw{background:none}
+#trajetoria .hint{color:var(--azul-escuro)}
 
+/* Nosso time: azul-escuro (Novidades continua creme) */
+section#time, #time.sec{background:#141744 !important}
