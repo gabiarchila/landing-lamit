@@ -82,6 +82,13 @@
     jump = 1; clearTimeout(jt); jt = setTimeout(() => jump = 0, 2500);
     go(i);
   }));
+    function arrow(k) {
+    if (k > front) front = k;
+    jump = 1; clearTimeout(jt); jt = setTimeout(() => jump = 0, 2500);
+    go(k);
+  }
+  $('#next').addEventListener('click', () => arrow(Math.min(front + 1, N - 1)));
+  $('#prev').addEventListener('click', () => arrow(Math.max(front - 1, 0)));
   w.addEventListener('scroll', sc, { passive: true });
   w.addEventListener('scrollend', () => { jump = 0; });
   w.addEventListener('pointerdown', e => { dn = 1; moved = 0; sx = e.clientX; sl0 = w.scrollLeft; w.classList.add('drag'); });
