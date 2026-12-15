@@ -32,7 +32,7 @@
     const r = bo.getBoundingClientRect(), H = Math.max(bo.offsetHeight - innerHeight, 1);
     const p = Math.min(Math.max(-r.top / H, 0), 1);
     let sc = .8, op = 1, rs = 0, ro = 0;
-    if (p < .5) { const k = ease4(p / .5); sc = .8 + .5 * k; }
+    if (p < .5) { const k = ease4(p / .5); sc = 1 + .5 * k; }
     else if (p < .6) { sc = 1.3 + .04 * Math.sin((p - .5) / .1 * Math.PI); }
     else if (p < .9) { const k = (p - .6) / .3; sc = 1.3 + 3 * ease(k); op = 1 - ease(k); rs = ease(k) * 3; ro = Math.sin(k * Math.PI); }
     else { sc = 4.4; op = 0; rs = 3; }
