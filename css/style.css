@@ -29,7 +29,7 @@ h1,h2,h3,h4{font-family:var(--f-d);line-height:1.1}
 
 /* header */
 .top{position:sticky;top:0;z-index:20;background:rgba(251,247,234,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(20,23,68,.1)}
-.top .w{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.top .w{display:flex;align-items:center;justify-content:flex-start;gap:32px;height:64px}
 .top img{height:36px;width:auto}
 .top nav{display:flex;gap:clamp(12px,2.2vw,28px);overflow-x:auto;scrollbar-width:none}
 .top nav::-webkit-scrollbar{display:none}
