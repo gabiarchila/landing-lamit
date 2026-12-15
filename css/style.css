@@ -193,7 +193,7 @@ footer{padding-block:40px;text-align:center;color:var(--muted);font-size:.9rem}
 /* ajustes finais */
 .top{position:fixed;top:0;left:0;right:0;z-index:20;background:none;border:0}
 .hero{min-height:100vh;display:grid;place-content:center;padding:120px 16px 80px}
-.prod img{filter:blur(1px);transform:scale(1.08)}
+.prod img{filter:blur(1.5px);transform:scale(1.08)}
 .prod::after{background:linear-gradient(180deg,rgba(251,247,234,0) 30%,rgba(251,247,234,.95))}
 .rodape,.rodape .copy{text-align:left}
 .rodape .copy{text-align:left}
