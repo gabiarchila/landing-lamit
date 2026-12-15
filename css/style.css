@@ -174,7 +174,7 @@ footer{padding-block:40px;text-align:center;color:var(--muted);font-size:.9rem}
 .rodape h4{font:800 .85rem/1 var(--f-d);letter-spacing:.12em;text-transform:uppercase;color:var(--amarelo);margin-bottom:14px}
 .rodape a{display:block;color:#fff;text-decoration:none;margin-bottom:10px;font-weight:500}
 .rodape a:hover{color:var(--amarelo)}
-.rodape .copy{margin-top:48px;padding-top:20px;border-top:1px solid rgba(255,255,255,.15);color:#aab0d9;font-size:.85rem;text-align:center}
+.rodape .copy{margin-top:48px;margin-left:25px;padding-top:20px;border-top:1px solid rgba(255,255,255,.15);color:#aab0d9;font-size:.85rem;text-align:center}
 @media(min-width:760px){.rodape-grid{grid-template-columns:1.4fr 1fr 1fr}}
 
 /* navegacao em vidro fosco */
