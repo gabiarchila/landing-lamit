@@ -210,3 +210,9 @@ footer{padding-block:40px;text-align:center;color:var(--muted);font-size:.9rem}
 
 /* Nosso time: azul-escuro (Novidades continua creme) */
 section#time, #time.sec{background:#141744 !important}
+
+/* faixa do degradê: linha do tempo + texto de instrução (largura total da tela) */
+.tlband{width:100vw;margin-left:calc(50% - 50vw);background:var(--g-hero);padding-bottom:24px}
+.tlw{background:none;scrollbar-width:none}
+.tlw::-webkit-scrollbar{display:none}
+.tlband .hint{color:var(--azul-escuro)}
