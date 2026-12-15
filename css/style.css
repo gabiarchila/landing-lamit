@@ -170,7 +170,7 @@ footer{padding-block:40px;text-align:center;color:var(--muted);font-size:.9rem}
 .rodape h4{font:800 .85rem/1 var(--f-d);letter-spacing:.12em;text-transform:uppercase;color:var(--amarelo);margin-bottom:14px}
 .rodape a{display:block;color:#fff;text-decoration:none;margin-bottom:10px;font-weight:500}
 .rodape a:hover{color:var(--amarelo)}
-.rodape .copy{margin:26px;padding-top:20px;border-top:1px solid rgba(255,255,255,.15);color:#aab0d9;font-size:.85rem;text-align:center}
+.rodape .copy{margin:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,.15);color:#aab0d9;font-size:.85rem;text-align:center}
 @media(min-width:760px){.rodape-grid{grid-template-columns:1.4fr 1fr 1fr}}
 
 /* navegacao em vidro fosco */
@@ -223,3 +223,11 @@ section#time, #time.sec{background:#141744 !important}
 
 /* tira o espaço creme entre o degradê da trajetória e o azul do time */
 #trajetoria{padding-bottom:0}
+
+/* setas da linha do tempo: triângulos brancos meio transparentes, alongados na vertical */
+.tlband{position:relative}
+.tlbtn{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:28px;height:56px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 2px 6px rgba(20,23,68,.25))}
+.tlbtn svg{width:100%;height:100%;fill:rgba(255,255,255,.6);transition:fill .2s}
+.tlbtn:hover svg,.tlbtn:focus-visible svg{fill:rgba(255,255,255,.9)}
+.tlbtn.prev{left:12px}
+.tlbtn.next{right:12px}
