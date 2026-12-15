@@ -81,14 +81,19 @@
     if (i > front) front = i;
     jump = 1; clearTimeout(jt); jt = setTimeout(() => jump = 0, 2500);
     go(i);
-  }));
-    function arrow(k) {
-    if (k > front) front = k;
+  }));  
+  function cur() {
+    const c = w.scrollLeft + w.clientWidth / 2;
+    let best = 0;
+    for (let i = 1; i < N; i++) if (Math.abs(nx(i) - c) < Math.abs(nx(best) - c)) best = i;
+    return best;
+  }
+  function arrow(k) {
     jump = 1; clearTimeout(jt); jt = setTimeout(() => jump = 0, 2500);
     go(k);
   }
-  $('#next').addEventListener('click', () => arrow(Math.min(front + 1, N - 1)));
-  $('#prev').addEventListener('click', () => arrow(Math.max(front - 1, 0)));
+  $('#next').addEventListener('click', () => arrow(Math.min(cur() + 1, N - 1)));
+  $('#prev').addEventListener('click', () => arrow(Math.max(cur() - 1, 0)));
   w.addEventListener('scroll', sc, { passive: true });
   w.addEventListener('scrollend', () => { jump = 0; });
   w.addEventListener('pointerdown', e => { dn = 1; moved = 0; sx = e.clientX; sl0 = w.scrollLeft; w.classList.add('drag'); });
