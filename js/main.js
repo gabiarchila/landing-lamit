@@ -200,7 +200,7 @@
   // podio: anima quando chega perto do centro; so anima de novo depois que a pessoa volta ao topo do site
   // diretorias: cada parte tem um ponto da rolagem em que liga. Passou do ponto, ela aparece inteira (com animacao);
   // nunca fica pela metade. Ordem: diretor, nome da diretoria, ligantes. Rolando para cima, somem.
-  const ETAPAS = [.55, .45, .36];  // altura do topo da diretoria na tela (fracao) em que cada parte liga
+  const ETAPAS = [.74, .66, .58];  // altura do meio da diretoria na tela (fracao) em que cada parte liga: tudo pronto antes dela ficar no centro
   const VOLTA = .06;              // folga para desligar ao subir (evita piscar)
   const INTERVALO = 280;          // ms minimos entre uma parte e a proxima, se a pessoa rolar rapido
   const pod = $('#pod'), dirs = [...document.querySelectorAll('.dirrow')].map(d => ({ d, on: 0, ult: 0 }));
@@ -229,7 +229,8 @@
     const agora = performance.now();
     let falta = false;
     dirs.forEach(o => {
-      const top = o.d.getBoundingClientRect().top / H;
+      const rr = o.d.getBoundingClientRect();
+      const top = Math.min(rr.top + rr.height / 2, rr.top + H * .35) / H;   // meio da diretoria (ou perto do topo, se for mais alta que a tela)
       let alvo = 0;
       ETAPAS.forEach((e, i) => { if (top < e || (i < o.on && top < e + VOLTA)) alvo = i + 1; });
       if (alvo < o.on) o.on = alvo;
