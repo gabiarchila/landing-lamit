@@ -120,3 +120,64 @@
   }), { threshold: .25 });
   document.querySelectorAll('#pod').forEach(x => reveal.observe(x));
 })();
+
+/* navegacao: marca a secao atual com uma pilula que desliza */
+(() => {
+  const nav = document.querySelector('.top nav');
+  if (!nav) return;
+  const links = [...nav.querySelectorAll('a[href^="#"]')];
+  const secoes = links.map(a => document.querySelector(a.getAttribute('href')));
+  const pilula = document.createElement('span');
+  pilula.className = 'nav-pilula';
+  nav.append(pilula);
+  let atual = null, travado = false, espera;
+
+  function posicionar() {
+    if (!atual) return;
+    pilula.style.width = atual.offsetWidth + 'px';
+    pilula.style.height = atual.offsetHeight + 'px';
+    pilula.style.transform = `translate(${atual.offsetLeft}px, ${atual.offsetTop}px)`;
+    pilula.style.opacity = 1;
+  }
+
+  function marcar(link) {
+    if (link === atual) return;
+    const antes = atual;
+    if (atual) atual.classList.remove('ativo');
+    atual = link;
+    if (!link) { pilula.style.opacity = 0; return; }
+    link.classList.add('ativo');
+    if (!antes) {
+      pilula.style.transition = 'none';
+      posicionar();
+      pilula.offsetWidth;
+      pilula.style.transition = '';
+    } else {
+      posicionar();
+    }
+    nav.scrollTo({ left: link.offsetLeft - 16, behavior: 'smooth' });
+  }
+
+  function verificar() {
+    const linha = innerHeight * 0.4;
+    let achou = null;
+    secoes.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= linha) achou = links[i]; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) achou = links[links.length - 1];
+    marcar(achou);
+  }
+
+  function soltarDepois() {
+    clearTimeout(espera);
+    espera = setTimeout(() => { travado = false; verificar(); }, 150);
+  }
+
+  links.forEach(a => a.addEventListener('click', () => {
+    travado = true;
+    marcar(a);
+    soltarDepois();
+  }));
+  addEventListener('scroll', () => { if (travado) soltarDepois(); else verificar(); }, { passive: true });
+  addEventListener('resize', posicionar);
+  addEventListener('load', () => { posicionar(); verificar(); });
+  verificar();
+})();

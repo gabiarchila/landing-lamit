@@ -28,13 +28,9 @@ h1,h2,h3,h4{font-family:var(--f-d);line-height:1.1}
 .full{width:100vw;margin-left:calc(50% - 50vw)}
 
 /* header */
-.top{position:sticky;top:0;z-index:20;background:rgba(251,247,234,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(20,23,68,.1)}
-.top .w{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
-.top img{height:36px;width:auto}
-.top nav{display:flex;gap:clamp(12px,2.2vw,28px);overflow-x:auto;scrollbar-width:none}
-.top nav::-webkit-scrollbar{display:none}
+.top .w{display:flex;align-items:center;justify-content:center;gap:30px;height:64px}
+.top nav{display:flex;gap:6px;width:fit-content;overflow-x:auto;scrollbar-width:none}
 .top nav a{font:800 .78rem/1 var(--f-d);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap;color:var(--azul-escuro)}
-.top nav a:hover{color:var(--laranja)}
 
 /* hero */
 .hero{background:var(--g-hero);padding-block:clamp(72px,14vw,160px);text-align:center}
@@ -175,10 +171,12 @@ footer{padding-block:40px;text-align:center;color:var(--muted);font-size:.9rem}
 
 /* navegacao em vidro fosco */
 .top{background:none;backdrop-filter:none;border:0;padding-top:12px}
-.top .w{width:min(1120px,100% - 32px);height:auto;padding:8px 10px 8px 18px;border-radius:999px;background:rgba(255,255,255,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.75);box-shadow:0 8px 24px rgba(20,23,68,.12)}
-.top nav a{padding:9px 14px;border-radius:999px;color:var(--azul-escuro)}
-.top nav a:hover{background:rgba(45,58,145,.1);color:var(--azul)}
-@media(max-width:600px){.top .w{flex-direction:row;padding:6px 6px 6px 12px}.top nav{width:auto}.top nav a{padding:8px 10px}}
+.top .w{width:fit-content;max-width:calc(100% - 32px);height:auto;padding:8px 14px 8px 28px;border-radius:100px;background:rgba(255,255,255,.5);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(20,23,68,.12)}
+.top nav a{background:rgba(255,255,255,.5);padding:9px 14px;border:1px solid #a9b2e3;border-radius:100px;color:var(--azul)}
+.top nav a:hover{background:rgba(45,58,145,.1);color:var(--azul-escuro)}
+@media(max-width:600px){.top .w{flex-direction:row;padding:6px 6px 6px 20px}.top nav{width:auto}.top nav a{padding:9px 8px}}
+
+
 /* produtos */
 .prod img{width:100%;height:100%;object-fit:cover}
 .prod{background:#fff}
@@ -224,11 +222,8 @@ section#time, #time.sec{background:#141744 !important}
 /* tira o espaço creme entre o degradê da trajetória e o azul do time */
 #trajetoria{padding-bottom:0}
 
-/* setas da linha do tempo: triângulos brancos meio transparentes, alongados na vertical */
-.tlband{position:relative}
-.tlbtn{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:28px;height:56px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 2px 6px rgba(20,23,68,.25))}
-.tlbtn svg{width:100%;height:100%;fill:rgba(255,255,255,.6);transition:fill .2s}
-.tlbtn:hover svg,.tlbtn:focus-visible svg{fill:rgba(255,255,255,.9)}
-.tlbtn.prev{left:12px}
-.tlbtn.next{right:12px}
-
+/* navegacao: secao atual marcada com uma pilula que desliza */
+.top nav{position:relative}
+.top nav a{position:relative;z-index:1;transition:color .3s,background .3s}
+.top nav a.ativo,.top nav a.ativo:hover{background:transparent;color:var(--azul-escuro)}
+.nav-pilula{position:absolute;left:0;top:0;border-radius:100px;background:rgba(45,58,145,.1);opacity:0;pointer-events:none;transition:transform .45s var(--ease),width .45s var(--ease),opacity .3s}
