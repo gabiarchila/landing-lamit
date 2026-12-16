@@ -28,7 +28,7 @@
   /* Transicao coruja */
   const bo = $('#boom'), so = $('#soco'), rg = $('.ring'), ex = document.querySelector('.explosao');
   const easeOut = t => 1 - Math.pow(1 - t, 3), easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  const BASE = 2; // a coruja e desenhada em 2x e reduzida, para ficar nitida sem redesenhar o SVG a cada frame
+  const BASE = 4.6; // a coruja e desenhada no tamanho maximo e so reduzida: fica nitida e a placa de video so move a imagem pronta
   let alvo = 0, atual = 0, ultimo = 0, rodando = false;
   function lerAlvo() {
     const r = bo.getBoundingClientRect(), H = Math.max(bo.offsetHeight - innerHeight, 1);
@@ -52,7 +52,7 @@
   }
   function quadro(ts) {
     const dt = Math.min(ts - (ultimo || ts), 64); ultimo = ts;
-    atual += (alvo - atual) * (1 - Math.exp(-dt / 90)); // segue a rolagem suavemente, sem degraus
+    atual += (alvo - atual) * (1 - Math.exp(-dt / 110)); // segue a rolagem suavemente, sem degraus
     if (Math.abs(alvo - atual) < .0005) atual = alvo;
     desenhar(atual);
     if (atual !== alvo) requestAnimationFrame(quadro); else { rodando = false; ultimo = 0; }
@@ -204,12 +204,28 @@
   const VOLTA = .06;              // folga para desligar ao subir (evita piscar)
   const INTERVALO = 280;          // ms minimos entre uma parte e a proxima, se a pessoa rolar rapido
   const pod = $('#pod'), dirs = [...document.querySelectorAll('.dirrow')].map(d => ({ d, on: 0, ult: 0 }));
+  // podio: professor (3a coluna), vice (1a), presidente (2a). Cada um: sobe o degrau, depois foto e nome
+  const cols = [...pod.children];
+  const PASSOS = [[2, 'sobe', 0], [2, 'mostra', 750], [0, 'sobe', 1100], [0, 'mostra', 1850], [1, 'sobe', 2200], [1, 'mostra', 2950]];
+  let podLigado = false, podTimers = [];
+  function podTocar() {
+    podLigado = true;
+    pod.classList.add('in');
+    podTimers = PASSOS.map(([c, cls, ms]) => setTimeout(() => cols[c].classList.add(cls), ms));
+  }
+  function podZerar() {
+    if (!podLigado) return;
+    podLigado = false;
+    podTimers.forEach(clearTimeout); podTimers = [];
+    pod.classList.remove('in');
+    cols.forEach(c => c.classList.remove('sobe', 'mostra'));
+  }
   let pedido = false;
   function revelar() {
     pedido = false;
     const H = innerHeight, r = pod.getBoundingClientRect();
-    if (scrollY < H * .5) pod.classList.remove('in');
-    else if (r.top + r.height / 2 < H * .6 && r.bottom > 0) pod.classList.add('in');
+    if (scrollY < H * .5) podZerar();
+    else if (!podLigado && r.top + r.height / 2 < H * .6 && r.bottom > 0) podTocar();
     const agora = performance.now();
     let falta = false;
     dirs.forEach(o => {
@@ -253,37 +269,49 @@
     traco.style.opacity = 1;
   }
 
-  // celular: largura da lista = so os itens que cabem inteiros a partir do primeiro visivel
-  function ajustar() {
+  // celular: a lista mostra so itens inteiros. A janela comeca no item pedido; perto do fim ela recua
+  // para continuar cheia (nunca fica mais estreita que o necessario nem corta palavras)
+  const livre = () => innerWidth - 32 - (nav.getBoundingClientRect().left - barra.getBoundingClientRect().left) - 6 - 32 - 6;
+  const ate = (a, b) => links[b].offsetLeft + links[b].offsetWidth - links[a].offsetLeft;   // largura do item a ao b
+  function janela(ini) {
+    const L = livre() - 4;                            // folga para a fonte nao estourar por 1px
+    let fim = ini;
+    while (fim + 1 < links.length && ate(ini, fim + 1) <= L) fim++;
+    while (fim === links.length - 1 && ini > 0 && ate(ini - 1, fim) <= L) ini--;      // no fim, puxa itens anteriores
+    return [ini, fim];
+  }
+  let iniAtual = 0;
+  function aplicar(ini, suave) {
     if (!celular.matches) { nav.style.width = ''; seta.hidden = true; return; }
-    const r = barra.getBoundingClientRect();
-    const livre = innerWidth - 32 - (nav.getBoundingClientRect().left - r.left) - 6 - 32 - 6;
-    const ini = Math.max(0, links.findIndex(a => a.offsetLeft >= nav.scrollLeft - 2));
-    let fim = ini, larg = 0;
-    for (let i = ini; i < links.length; i++) {
-      const w = links[i].offsetLeft + links[i].offsetWidth - links[ini].offsetLeft;
-      if (w > livre) break;
-      larg = w; fim = i;
-    }
-    nav.style.width = larg + 'px';
-    if (Math.abs(nav.scrollLeft - links[ini].offsetLeft) > 2) nav.scrollLeft = links[ini].offsetLeft;
-    const temMais = fim < links.length - 1;
-    seta.hidden = !temMais && ini === 0;
+    const [a, b] = janela(ini);
+    iniAtual = a;
+    nav.style.width = ate(a, b) + 'px';
+    nav.scrollTo({ left: links[a].offsetLeft, behavior: suave ? 'smooth' : 'instant' });
+    const temMais = b < links.length - 1;
+    seta.hidden = !temMais && a === 0;
     seta.textContent = temMais ? '›' : '‹';
     seta.setAttribute('aria-label', temMais ? 'Ver mais itens do menu' : 'Voltar ao início do menu');
   }
-  function ajustarDepois() { clearTimeout(ajuste); ajuste = setTimeout(ajustar, 120); }
+  // depois de arrastar com o dedo: encaixa no item mais proximo do comeco
+  function ajustar() {
+    if (!celular.matches) { aplicar(0); return; }
+    let ini = 0, d = Infinity;
+    links.forEach((a, i) => { const x = Math.abs(a.offsetLeft - nav.scrollLeft); if (x < d) { d = x; ini = i; } });
+    aplicar(ini, false);
+  }
+  let rolandoPorNos = 0;
+  function ajustarDepois() { if (performance.now() < rolandoPorNos) return; clearTimeout(ajuste); ajuste = setTimeout(ajustar, 150); }
 
   function levar(link) {
     if (!celular.matches) return;
-    nav.scrollTo({ left: link.offsetLeft, behavior: 'smooth' });
-    ajustarDepois();
+    rolandoPorNos = performance.now() + 700;      // a rolagem suave que nos mesmos pedimos nao reencaixa no meio
+    aplicar(links.indexOf(link), true);
   }
 
   seta.addEventListener('click', () => {
     if (seta.textContent === '‹') { levar(links[0]); return; }
-    const prox = links.find(a => a.offsetLeft + a.offsetWidth > nav.scrollLeft + nav.clientWidth + 1);
-    if (prox) levar(prox);
+    const [, fim] = janela(iniAtual);
+    if (fim + 1 < links.length) levar(links[fim + 1]);
   });
 
   function marcar(link) {
