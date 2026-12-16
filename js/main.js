@@ -258,7 +258,16 @@
   const seta = document.createElement('button');
   seta.type = 'button';
   seta.className = 'nav-seta';
-  barra.append(seta);
+  barra.insertBefore(seta, nav.nextSibling);
+  const entrar = barra.querySelector('.conta');
+  // menu de tres tracos: entrar, primeiro acesso, esqueci a senha
+  if (entrar) {
+    const botao = entrar.querySelector('button'), menu = entrar.querySelector('.conta-menu');
+    const abrir = sim => { menu.hidden = !sim; botao.setAttribute('aria-expanded', sim); entrar.classList.toggle('aberto', sim); };
+    botao.addEventListener('click', ev => { ev.stopPropagation(); abrir(menu.hidden); });
+    document.addEventListener('click', ev => { if (!entrar.contains(ev.target)) abrir(false); });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !menu.hidden) { abrir(false); botao.focus(); } });
+  }
   const celular = matchMedia('(max-width:600px)');
   let atual = null, travado = false, espera, ajuste;
 
@@ -272,7 +281,10 @@
 
   // celular: a lista mostra so itens inteiros. A janela comeca no item pedido; perto do fim ela recua
   // para continuar cheia (nunca fica mais estreita que o necessario nem corta palavras)
-  const livre = () => innerWidth - 32 - (nav.getBoundingClientRect().left - barra.getBoundingClientRect().left) - 6 - 32 - 6;
+  const livre = () => {
+    const cs = getComputedStyle(barra), gap = parseFloat(cs.columnGap) || 0;
+    return innerWidth - 32 - (nav.getBoundingClientRect().left - barra.getBoundingClientRect().left) - parseFloat(cs.paddingRight) - 32 - gap - (entrar ? entrar.offsetWidth + gap : 0);
+  };
   const ate = (a, b) => links[b].offsetLeft + links[b].offsetWidth - links[a].offsetLeft;   // largura do item a ao b
   function janela(ini) {
     const L = livre() - 4;                            // folga para a fonte nao estourar por 1px
