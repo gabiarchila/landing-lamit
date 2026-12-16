@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Área dos membros · LAMIT</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/brand/escudo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="sistema.css">
+  <script>try{var t=localStorage.getItem('lamit-tema')}catch(e){}document.documentElement.dataset.tema=t||(matchMedia('(prefers-color-scheme: dark)').matches?'escuro':'claro')</script>
+</head>
+<body>
+
+<div id="demo" class="demo" hidden>
+  <span><b>Demonstração</b> · dados fictícios, nada é salvo de verdade</span>
+  <label>Ver como <select id="persona"></select></label>
+</div>
+
+<!-- Telas de acesso: entrar, criar conta, esqueci a senha, nova senha -->
+<section id="acesso" class="acesso" hidden>
+  <a class="voltar" href="../index.html">← Voltar ao site</a>
+  <button class="tema tema-acesso" type="button"></button>
+  <div class="cartao">
+    <img class="escudo" src="../assets/brand/escudo.png" alt="LAMIT">
+
+    <form id="f-entrar" data-tela="entrar" hidden>
+      <h1>Área dos membros</h1>
+      <p class="sub">Entre com o e-mail em que você recebeu o convite.</p>
+      <label>E-mail <input id="e-email" type="email" autocomplete="email" required></label>
+      <label>Senha <input id="e-senha" type="password" autocomplete="current-password" required></label>
+      <label class="check manter"><input type="checkbox" id="e-manter" checked> Manter conectado neste aparelho</label>
+      <small class="manter-dica">Desmarque em computador da faculdade ou de outra pessoa: a conta sai sozinha quando o navegador fecha.</small>
+      <p class="erro" role="alert"></p>
+      <button class="btn primario">Entrar</button>
+      <p class="links"><a href="#esqueci">Esqueci a senha</a> · <a href="#cadastro">Primeiro acesso</a></p>
+      <p class="dica so-demo">Na demonstração, qualquer e-mail e senha entram.</p>
+    </form>
+
+    <form id="f-cadastro" data-tela="cadastro" hidden>
+      <h1>Primeiro acesso</h1>
+      <p class="sub">Crie sua conta com o mesmo e-mail em que você recebeu o convite da LAMIT.</p>
+      <label>Nome completo <input id="c-nome" autocomplete="name" required minlength="2" maxlength="100"></label>
+      <label>E-mail <input id="c-email" type="email" autocomplete="email" required></label>
+      <label>Senha <input id="c-senha" type="password" autocomplete="new-password" required minlength="8"></label>
+      <small>Pelo menos 8 caracteres. Evite datas e nomes.</small>
+      <p class="erro" role="alert"></p>
+      <button class="btn primario">Criar conta</button>
+      <p class="links"><a href="#entrar">Já tenho conta</a></p>
+    </form>
+
+    <form id="f-esqueci" data-tela="esqueci" hidden>
+      <h1>Esqueci a senha</h1>
+      <p class="sub">Vamos mandar um link para você criar uma senha nova. Ninguém, nem a presidência, consegue ver a sua senha.</p>
+      <label>E-mail <input id="s-email" type="email" autocomplete="email" required></label>
+      <p class="erro" role="alert"></p>
+      <button class="btn primario">Enviar link</button>
+      <p class="links"><a href="#entrar">Voltar para entrar</a></p>
+    </form>
+
+    <form id="f-nova-senha" data-tela="nova-senha" hidden>
+      <h1>Nova senha</h1>
+      <p class="sub">Escolha a nova senha da sua conta.</p>
+      <label>Nova senha <input id="n-senha" type="password" autocomplete="new-password" required minlength="8"></label>
+      <p class="erro" role="alert"></p>
+      <button class="btn primario">Salvar senha</button>
+    </form>
+
+    <div id="aviso" data-tela="aviso" class="aviso" hidden></div>
+  </div>
+  <img class="coruja" src="../assets/brand/coruja-asas-abertas.webp" alt="">
+</section>
+
+<!-- Sistema, depois de entrar -->
+<div id="app" hidden>
+  <header class="barra">
+    <a class="marca" href="#agenda"><img class="so-claro" src="../assets/brand/escudo.png" alt="LAMIT"><img class="so-escuro" src="../assets/brand/escudo-branco.webp" alt="LAMIT"><span>Área dos membros</span></a>
+    <nav id="abas" class="abas" aria-label="Seções"></nav>
+    <div class="quem">
+      <span id="quem-nome"></span>
+      <button class="tema" type="button"></button>
+      <button id="sair" class="btn fantasma pequeno" type="button">Sair</button>
+    </div>
+  </header>
+  <main id="conteudo" class="conteudo" tabindex="-1"></main>
+</div>
+
+<div id="carregando" class="carregando">Carregando…</div>
+
+<dialog id="janela">
+  <form id="janela-form" method="dialog">
+    <h2 id="janela-titulo"></h2>
+    <div id="janela-corpo"></div>
+    <p class="erro" role="alert"></p>
+    <div class="acoes">
+      <button class="btn fantasma" type="button" value="cancelar" id="janela-cancelar">Cancelar</button>
+      <button class="btn primario" id="janela-ok">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="dados.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
