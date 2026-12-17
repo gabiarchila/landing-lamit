@@ -89,6 +89,37 @@ function janela(titulo, corpo, salvar, rotulo = 'Salvar') {
   if (salvar) $('input,select,textarea', f)?.focus();
 }
 
+// Coruja de "carregando": so quando a tela esta vazia (trocando de aba), e so se a espera
+// passar de 0,3 s, para nao piscar quando e rapido.
+// No computador, as duas corujas (troca de aba e troca de filtro) ficam no mesmo ponto:
+// no meio do espaco entre a altura dos filtros e o fim da tela.
+const ALTURA_FILTROS = 163;                         // do fim da barra de cima ate o fim dos filtros
+function alturaCoruja() {
+  document.documentElement.style.setProperty('--topo-coruja', Math.round($('.barra').getBoundingClientRect().bottom + ALTURA_FILTROS) + 'px');
+}
+
+let vezEspera = 0;
+async function comEspera(fn) {
+  const vez = ++vezEspera;
+  const t = setTimeout(() => { if ($('#carregando').hidden) { alturaCoruja(); $('#esperando').hidden = false; } }, 300);
+  try { return await fn(); }
+  finally { clearTimeout(t); if (vez === vezEspera) $('#esperando').hidden = true; }   // so a espera mais nova tira a coruja
+}
+
+// Troca de filtro ou de visao dentro da mesma aba: reage na hora (o botao muda de cor e os
+// blocos somem); o titulo e os filtros ficam, e a coruja ocupa o espaco ate os novos blocos chegarem.
+function trocarVisao(botao, aplicar) {
+  if (botao.getAttribute('aria-pressed') === 'true') return;            // ja esta nesse
+  $$('[aria-pressed]', botao.parentElement).forEach(b => b.setAttribute('aria-pressed', b === botao));
+  const corpo = $('#conteudo .corpo-tela');
+  if (corpo) {
+    corpo.innerHTML = `<div class="espera-local">${$('#esperando').innerHTML}</div>`;
+    alturaCoruja();
+  }
+  aplicar();
+  desenhar();
+}
+
 async function acao(botao, fn, ok) {
   if (botao) botao.disabled = true;
   try { await fn(); if (ok) aviso(ok); await desenhar(); }
@@ -121,7 +152,9 @@ function telaAviso(titulo, texto) {
   mostrarAcesso('aviso');
 }
 
+let vezDesenho = 0, vezPronta = 0;                 // numera cada desenho, para respostas atrasadas nao valerem
 async function desenhar() {
+  const vez = ++vezDesenho;
   let r = rota();
   if (recuperando) { if (r !== 'nova-senha') history.replaceState(null, '', '#nova-senha'); mostrarAcesso('nova-senha'); return; }
   if (!logado) {
@@ -141,8 +174,12 @@ async function desenhar() {
   const trocou = r !== telaAtual;
   telaAtual = r;
   if (trocou) c.classList.add('saindo');
-  try { await TELAS[r](c); }
+  try { await (trocou ? comEspera(() => TELAS[r](c)) : TELAS[r](c)); }
   catch (e) { c.innerHTML = `<div class="vazio"><h2>Não deu para carregar</h2><p>${esc(e.message)}</p><button class="btn primario" type="button" id="denovo">Tentar de novo</button></div>`; $('#denovo').onclick = desenhar; }
+  // com internet lenta, a resposta de uma aba antiga pode chegar depois da nova e desenhar por cima:
+  // se a mais nova ja terminou, desenha de novo a tela certa
+  if (vez !== vezDesenho) { if (vezPronta === vezDesenho) desenhar(); return; }
+  vezPronta = vez;
   if (trocou && telaAtual === r) {
     scrollTo(0, 0);
     c.classList.remove('saindo', 'entra');
@@ -215,6 +252,7 @@ function calendario(eventos) {
         }).join('')}
         <div class="cal-pop" id="cal-pop" role="dialog" aria-label="Eventos do dia" hidden></div>
       </div>
+      ${inicio < new Date(Date.now() - DIAS_PASSADOS * 864e5) ? `<p class="cal-nota">Eventos de antes de ${new Date(Date.now() - DIAS_PASSADOS * 864e5).toLocaleDateString('pt-BR')} não aparecem aqui.</p>` : ''}
     </div>`;
 }
 
@@ -308,8 +346,8 @@ function detalhesEvento(id) {
   $('#det-editar')?.addEventListener('click', () => { $('#janela').close(); formEvento(e); });
 }
 
-async function telaAgenda(c) {
-  const eventos = (await D.eventos()).filter(P.veEvento);
+async function telaAgenda(c, jaTenho = false) {
+  const eventos = jaTenho ? eventosAtuais : (await D.eventos()).filter(P.veEvento);
   eventosAtuais = eventos;
   const filtrados = eventos.filter(e => !filtroTipo || e.tipo === filtroTipo);
   const ontem = Date.now() - 864e5;
@@ -334,14 +372,14 @@ async function telaAgenda(c) {
         ${P.criaEm.length ? '<button class="btn novo" type="button" id="novo">+ Novo</button>' : ''}
       </div></div>
     <div class="filtros" role="group" aria-label="Filtrar por tipo">${[['', 'Tudo'], ...TIPOS_DE()].map(([k, v]) => `<button type="button" data-tipo="${k}" aria-pressed="${filtroTipo === k}">${v}</button>`).join('')}</div>
-    ${corpo}`;
+    <div class="corpo-tela">${corpo}</div>`;
 
-  $$('[data-modo]', c).forEach(b => b.onclick = () => { modoAgenda = b.dataset.modo; desenhar(); });
+  $$('[data-modo]', c).forEach(b => b.onclick = () => trocarVisao(b, () => modoAgenda = b.dataset.modo));
   ajustarFiltros(c, 'agenda');
-  $$('[data-tipo]', c).forEach(b => b.onclick = () => { filtroTipo = b.dataset.tipo; desenhar(); });
+  $$('[data-tipo]', c).forEach(b => b.onclick = () => trocarVisao(b, () => filtroTipo = b.dataset.tipo));
   $$('[data-dia]', c).forEach(b => b.onclick = () => {
     const d = new Date(b.dataset.dia + 'T12:00');
-    if (d.getMonth() !== mesCal.getMonth()) { mesCal = new Date(d.getFullYear(), d.getMonth(), 1); desenhar().then(() => abrirDia($(`[data-dia="${b.dataset.dia}"]`))); return; }
+    if (d.getMonth() !== mesCal.getMonth()) { mesCal = new Date(d.getFullYear(), d.getMonth(), 1); telaAgenda(c, true).then(() => abrirDia($(`[data-dia="${b.dataset.dia}"]`))); return; }
     if (b.classList.contains('sel')) fecharDia(); else abrirDia(b);
   });
   // clicar no cartao (fora dos botoes) abre os detalhes
@@ -349,8 +387,9 @@ async function telaAgenda(c) {
     if (ev.target.closest('button:not(.titulo-ev), a, summary, details')) return;
     detalhesEvento(+a.dataset.ver);
   });
-  $('#mes-ant', c)?.addEventListener('click', () => { mesCal = new Date(mesCal.getFullYear(), mesCal.getMonth() - 1, 1); desenhar(); });
-  $('#mes-prox', c)?.addEventListener('click', () => { mesCal = new Date(mesCal.getFullYear(), mesCal.getMonth() + 1, 1); desenhar(); });
+  // trocar de mes usa os eventos que ja estao aqui: e instantaneo, sem esperar a internet
+  $('#mes-ant', c)?.addEventListener('click', () => { mesCal = new Date(mesCal.getFullYear(), mesCal.getMonth() - 1, 1); telaAgenda(c, true); });
+  $('#mes-prox', c)?.addEventListener('click', () => { mesCal = new Date(mesCal.getFullYear(), mesCal.getMonth() + 1, 1); telaAgenda(c, true); });
   $$('[data-rsvp]', c).forEach(b => b.onclick = () => {
     const id = +b.dataset.rsvp, ev = eventos.find(e => e.id === id);
     const ja = ev.presencas?.find(r => r.perfil_id === EU.id)?.resposta;
@@ -426,10 +465,10 @@ async function telaTarefas(c) {
   c.innerHTML = `<div class="topo"><div><h1>Tarefas</h1><p class="sub">Pegue uma tarefa livre ou acompanhe as suas.</p></div>
       ${P.criaEm.length ? '<button class="btn novo" type="button" id="nova">+ Nova tarefa</button>' : ''}</div>
     <div class="filtros" role="group" aria-label="Filtrar tarefas">${[['tudo', 'Todas'], ['minhas', 'Minhas'], ['livres', 'Livres'], ...dirsVisiveis.map(d => [String(d ?? 'geral'), dirNome(d)])].map(([k, v]) => `<button type="button" data-f="${k}" aria-pressed="${filtroTarefas === k}">${esc(v)}</button>`).join('')}</div>
-    <div class="quadro">${Object.entries(STATUS).map(([k, v]) => { const l = lista.filter(t => t.status === k); return `<section class="coluna c-${k}"><h2>${v} <span>${l.length}</span></h2>${l.map(cartao).join('') || '<p class="nada">Nenhuma</p>'}</section>`; }).join('')}</div>`;
+    <div class="corpo-tela"><div class="quadro">${Object.entries(STATUS).map(([k, v]) => { const l = lista.filter(t => t.status === k); return `<section class="coluna c-${k}"><h2>${v} <span>${l.length}</span></h2>${l.map(cartao).join('') || '<p class="nada">Nenhuma</p>'}</section>`; }).join('')}</div></div>`;
 
   ajustarFiltros(c, 'tarefas');
-  $$('[data-f]', c).forEach(b => b.onclick = () => { filtroTarefas = b.dataset.f; desenhar(); });
+  $$('[data-f]', c).forEach(b => b.onclick = () => trocarVisao(b, () => filtroTarefas = b.dataset.f));
   $$('[data-pegar]', c).forEach(b => b.onclick = () => acao(b, () => D.salvarTarefa({ id: +b.dataset.pegar, responsavel_id: EU.id }), 'A tarefa é sua!'));
   // largar: primeiro volta o status (so quem esta com a tarefa pode), depois solta
   $$('[data-largar]', c).forEach(b => b.onclick = () => acao(b, async () => {
@@ -762,6 +801,7 @@ $$('.tema').forEach(b => b.onclick = () => {
 
 async function carregar() {
   $('#carregando').hidden = false;
+  $('#esperando').hidden = true;                      // so uma coruja na tela
   try {
     EU = logado ? await D.eu() : null;
     if (logado && (!EU?.vinculo || !EU.vinculo.ativo)) {

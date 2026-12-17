@@ -9,6 +9,7 @@ const SUPABASE_URL = 'https://xubopciraxkjutlfsvze.supabase.co';
 const SUPABASE_CHAVE = 'sb_publishable_CcQ9nebcTphbMjr79lHhzw_VtqFDtvj';   // chave publica: pode ficar no site
 const DEMO = !location.hostname.endsWith('github.io');
 const MINUTOS_SENHA = 15;
+const DIAS_PASSADOS = 120;                 // a agenda busca eventos a partir de quantos dias atras
 
 const DIRETORIAS = { 1: 'Administração', 2: 'Finanças', 3: 'Comunicação', 4: 'Eventos', 5: 'Projetos' };
 const CARGOS = { ligante: 'Ligante', diretor: 'Diretor(a)', presidente: 'Presidente', vice: 'Vice-presidente', orientador: 'Orientador(a)' };
@@ -101,7 +102,7 @@ function criarSupabase() {
     salvarVinculo: (id, d) => mudou(sb.from('vinculos').update(d).eq('perfil_id', id)),
 
     eventos: () => {
-      const desde = new Date(Date.now() - 120 * 864e5).toISOString();     // o calendario mostra os ultimos meses tambem
+      const desde = new Date(Date.now() - DIAS_PASSADOS * 864e5).toISOString();     // o calendario mostra os ultimos meses tambem
       return ok(sb.from('eventos').select('*, presencas(perfil_id, resposta)').gte('inicio', desde).order('inicio'));
     },
     salvarEvento: ({ id, ...e }) => id ? mudou(sb.from('eventos').update(e).eq('id', id)) : ok(sb.from('eventos').insert(e)),
@@ -188,7 +189,8 @@ function criarDemo() {
   };
   let euId = 'ana', logado = false, senhaEm = 0, seq = 100, aoMudar = () => {};
   const copia = x => JSON.parse(JSON.stringify(x));
-  const espera = x => new Promise(r => setTimeout(() => r(copia(x)), 120));
+  // finge uma internet um pouco lenta, para dar para ver a coruja de "carregando"
+  const espera = x => new Promise(r => setTimeout(() => r(copia(x)), 600));
   const eu = () => db.perfis.find(x => x.id === euId);
 
   return {
@@ -247,4 +249,4 @@ function criarDemo() {
 }
 
 window.Dados = DEMO ? criarDemo() : criarSupabase();
-Object.assign(window, { DIRETORIAS, CARGOS, MINUTOS_SENHA });
+Object.assign(window, { DIRETORIAS, CARGOS, MINUTOS_SENHA, DIAS_PASSADOS });
