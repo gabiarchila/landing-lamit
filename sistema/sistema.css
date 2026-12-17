@@ -438,8 +438,10 @@ dialog h2,.pop-ev b{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.esperando{animation:none}}
 
 /* espaco vazio enquanto um filtro carrega: a coruja aparece se demorar mais que 0,25 s */
-.espera-local{display:grid;place-items:center;padding:36px 0 48px;animation:aparece-espera .2s .25s both}
-@media(prefers-reduced-motion:reduce){.espera-local{animation:none}}
+.espera-local{display:grid;place-items:center;padding:36px 0 48px;opacity:0}
+.espera-local.visivel{opacity:1;animation:aparece-espera .2s}
+.espera-local.ja{animation:none}             /* a mesma coruja continuando: sem aparecer de novo */
+@media(prefers-reduced-motion:reduce){.espera-local.visivel{animation:none}}
 .cal-nota{margin:12px 0 0;text-align:center;font-size:.82rem;color:var(--suave)}
 
 /* computador: corujas de espera maiores e sempre no mesmo ponto (meio do espaco abaixo dos filtros) */

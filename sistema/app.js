@@ -98,26 +98,50 @@ function alturaCoruja() {
   document.documentElement.style.setProperty('--topo-coruja', Math.round($('.barra').getBoundingClientRect().bottom + ALTURA_FILTROS) + 'px');
 }
 
+// A coruja so aparece se a espera passar de 0,6 s; e, quando aparece, fica pelo menos 0,8 s,
+// para nao dar aquela piscada que parece defeito.
+const CORUJA_DEPOIS = 600, CORUJA_MINIMO = 800;
+const pausa = ms => new Promise(r => setTimeout(r, ms));
+const faltaCoruja = desde => desde ? Math.max(0, CORUJA_MINIMO - (performance.now() - desde)) : 0;
+
 let vezEspera = 0;
 async function comEspera(fn) {
   const vez = ++vezEspera;
-  const t = setTimeout(() => { if ($('#carregando').hidden) { alturaCoruja(); $('#esperando').hidden = false; } }, 300);
+  let desde = 0;
+  const t = setTimeout(() => { if ($('#carregando').hidden) { alturaCoruja(); $('#esperando').hidden = false; desde = performance.now(); } }, CORUJA_DEPOIS);
   try { return await fn(); }
-  finally { clearTimeout(t); if (vez === vezEspera) $('#esperando').hidden = true; }   // so a espera mais nova tira a coruja
+  finally {
+    clearTimeout(t);
+    await pausa(faltaCoruja(desde));              // a tela nova continua invisivel enquanto isso
+    if (vez === vezEspera) $('#esperando').hidden = true;   // so a espera mais nova tira a coruja
+  }
 }
 
 // Troca de filtro ou de visao dentro da mesma aba: reage na hora (o botao muda de cor e os
 // blocos somem); o titulo e os filtros ficam, e a coruja ocupa o espaco ate os novos blocos chegarem.
-function trocarVisao(botao, aplicar) {
+async function trocarVisao(botao, aplicar) {
   if (botao.getAttribute('aria-pressed') === 'true') return;            // ja esta nesse
   $$('[aria-pressed]', botao.parentElement).forEach(b => b.setAttribute('aria-pressed', b === botao));
+  const corujaLocal = () => `<div class="espera-local">${$('#esperando').innerHTML}</div>`;
   const corpo = $('#conteudo .corpo-tela');
-  if (corpo) {
-    corpo.innerHTML = `<div class="espera-local">${$('#esperando').innerHTML}</div>`;
-    alturaCoruja();
-  }
+  if (corpo) { corpo.innerHTML = corujaLocal(); alturaCoruja(); }
+  let desde = 0;
+  const t = setTimeout(() => { const el = $('#conteudo .espera-local'); if (el) { el.classList.add('visivel'); desde = performance.now(); } }, CORUJA_DEPOIS);
   aplicar();
-  desenhar();
+  await desenhar();
+  clearTimeout(t);
+  // os blocos chegaram, mas a coruja apareceu ha pouco: ela fica por cima mais um instante
+  const falta = faltaCoruja(desde), novo = $('#conteudo .corpo-tela');
+  if (!falta || !novo) return;
+  const blocos = [...novo.children];
+  blocos.forEach(b => b.style.visibility = 'hidden');
+  novo.insertAdjacentHTML('afterbegin', corujaLocal());
+  const el = novo.firstElementChild;
+  el.classList.add('visivel', 'ja');
+  if (innerWidth <= 700) blocos.forEach(b => b.style.display = 'none');   // no celular a coruja ocupa o lugar deles
+  await pausa(falta);
+  el.remove();
+  blocos.forEach(b => { b.style.visibility = ''; b.style.display = ''; });
 }
 
 async function acao(botao, fn, ok) {
