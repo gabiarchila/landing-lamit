@@ -104,7 +104,7 @@ function criarSupabase() {
       const desde = new Date(Date.now() - 120 * 864e5).toISOString();     // o calendario mostra os ultimos meses tambem
       return ok(sb.from('eventos').select('*, presencas(perfil_id, resposta)').gte('inicio', desde).order('inicio'));
     },
-    salvarEvento: e => e.id ? mudou(sb.from('eventos').update(e).eq('id', e.id)) : ok(sb.from('eventos').insert(e)),
+    salvarEvento: ({ id, ...e }) => id ? mudou(sb.from('eventos').update(e).eq('id', id)) : ok(sb.from('eventos').insert(e)),
     apagarEvento: id => mudou(sb.from('eventos').delete().eq('id', id)),
     async responder(eventoId, perfilId, resposta) {
       if (!resposta) return ok(sb.from('presencas').delete().eq('evento_id', eventoId).eq('perfil_id', perfilId));
@@ -112,7 +112,7 @@ function criarSupabase() {
     },
 
     tarefas: () => ok(sb.from('tarefas').select('*').order('prazo', { nullsFirst: false }).order('id')),
-    salvarTarefa: t => t.id ? mudou(sb.from('tarefas').update(t).eq('id', t.id)) : ok(sb.from('tarefas').insert(t)),
+    salvarTarefa: ({ id, ...t }) => id ? mudou(sb.from('tarefas').update(t).eq('id', id)) : ok(sb.from('tarefas').insert(t)),
     apagarTarefa: id => mudou(sb.from('tarefas').delete().eq('id', id)),
 
     convites: () => ok(sb.from('convites').select('*').order('criado_em', { ascending: false })),
