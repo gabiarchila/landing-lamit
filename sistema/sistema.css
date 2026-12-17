@@ -39,6 +39,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box;min-width:0}
+html{scrollbar-gutter:stable}   /* guarda o espaco da barra de rolagem: a tela nao pula de lado */
 body{margin:0;color:var(--texto);font:16px/1.55 var(--f-b);overflow-x:clip;background:#E2CB79}
 :root[data-tema=escuro] body{background:#0c0e2c}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--fundo)}
@@ -131,7 +132,9 @@ label.check input{width:20px;height:20px;min-height:0;flex:none;accent-color:var
   .abas a{flex-direction:column;gap:3px;padding:6px 4px;min-width:60px;font-size:.68rem;border-radius:12px}
   .abas a[aria-current]{background:none;color:var(--aba)}
   :root:not([data-tema=escuro]) .abas a[aria-current]{color:#7a6125}
-  .abas a[aria-current] svg{background:rgba(127,140,220,.2);border-radius:100px;width:46px;padding:2px 12px;box-sizing:content-box;margin:-2px 0}
+  /* toda aba tem a pilula do mesmo tamanho (so a ativa e pintada): trocar de aba nao mexe as outras */
+  .abas svg{width:20px;padding:2px 13px;box-sizing:content-box;margin:-2px 0;border-radius:100px;transition:background-color .2s}
+  .abas a[aria-current] svg{background:rgba(127,140,220,.2)}
   .conteudo{padding-bottom:110px!important}
   .tema{width:36px;height:36px}
 }
@@ -416,3 +419,9 @@ dialog h2,.pop-ev b{overflow-wrap:anywhere}
 .filtros{position:relative;scroll-padding-inline:16px}
 @media(max-width:760px){.filtros{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent);padding-inline:6px 24px;margin-inline:-6px}}
 :root[data-tema=escuro] .marca img.so-escuro{opacity:.72}
+
+/* troca de aba suave */
+.conteudo.saindo{opacity:0;transition:opacity .12s ease}
+.conteudo.entra{animation:entra-tela .32s cubic-bezier(.2,.7,.3,1)}
+@keyframes entra-tela{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.conteudo.entra{animation:none}.conteudo.saindo{opacity:1}}
