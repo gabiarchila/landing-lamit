@@ -107,6 +107,7 @@ const ABAS = [
 const rota = () => location.hash.slice(1);
 
 function mostrarAcesso(tela) {
+  telaAtual = null;
   $('#app').hidden = true;
   $('#acesso').hidden = false;
   $$('[data-tela]').forEach(f => f.hidden = f.dataset.tela !== tela);
@@ -136,9 +137,20 @@ async function desenhar() {
   $('#quem-nome').innerHTML = `<b>${esc(primeiro(EU.nome))}</b><small>${esc(cargoDe(EU))}</small>`;
   clearTimeout(relogio);
   const c = $('#conteudo');
+  // trocou de aba: a tela antiga some de leve enquanto a nova carrega, e a nova entra deslizando
+  const trocou = r !== telaAtual;
+  telaAtual = r;
+  if (trocou) c.classList.add('saindo');
   try { await TELAS[r](c); }
   catch (e) { c.innerHTML = `<div class="vazio"><h2>Não deu para carregar</h2><p>${esc(e.message)}</p><button class="btn primario" type="button" id="denovo">Tentar de novo</button></div>`; $('#denovo').onclick = desenhar; }
+  if (trocou && telaAtual === r) {
+    scrollTo(0, 0);
+    c.classList.remove('saindo', 'entra');
+    void c.offsetWidth;            // reinicia a animacao
+    c.classList.add('entra');
+  }
 }
+let telaAtual = null;
 
 /* ======================================================================= AGENDA */
 let filtroTipo = '', modoAgenda = 'lista', mesCal = null, porDiaAtual = {};
@@ -766,7 +778,7 @@ async function carregar() {
   $('#carregando').hidden = true;
 }
 
-addEventListener('hashchange', () => { desenhar(); scrollTo(0, 0); });
+addEventListener('hashchange', desenhar);
 
 (async () => {
   if (D.demo) {
