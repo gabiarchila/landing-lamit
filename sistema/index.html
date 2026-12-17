@@ -88,7 +88,8 @@
   <main id="conteudo" class="conteudo" tabindex="-1"></main>
 </div>
 
-<div id="carregando" class="carregando">Carregando…</div>
+<div id="carregando" class="carregando" role="status"><img class="coruja-car so-claro" src="../assets/brand/coruja-carregando.svg" alt="" width="101" height="128"><img class="coruja-car escura so-escuro" src="../assets/brand/coruja-carregando-escura.svg" alt="" width="118" height="145"><span>Carregando…</span></div>
+<div id="esperando" class="esperando" role="status" hidden><img class="coruja-car so-claro" src="../assets/brand/coruja-carregando.svg" alt="" width="101" height="128"><img class="coruja-car escura so-escuro" src="../assets/brand/coruja-carregando-escura.svg" alt="" width="118" height="145"><span class="so-leitor">Carregando…</span></div>
 
 <dialog id="janela">
   <form id="janela-form" method="dialog">
@@ -104,7 +105,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="vendor/supabase-2.119.2.js"></script>   <!-- biblioteca do Supabase guardada aqui (do pacote oficial do npm), sem depender de outro site -->
 <script src="dados.js"></script>
 <script src="app.js"></script>
 </body>

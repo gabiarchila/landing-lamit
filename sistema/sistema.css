@@ -154,7 +154,9 @@ label.check input{width:20px;height:20px;min-height:0;flex:none;accent-color:var
 details.painel summary{cursor:pointer;font:800 1rem var(--f-d)}
 .vazio{text-align:center;padding:48px 16px;color:var(--suave);display:grid;gap:12px;justify-items:center}
 .vazio.pequeno{padding:20px 16px}
-.carregando{position:fixed;inset:0;display:grid;place-items:center;font:800 1rem var(--f-d);color:var(--suave);z-index:50;background:inherit}
+.carregando{position:fixed;inset:0;display:grid;place-items:center;font:800 .9rem var(--f-d);color:var(--suave);z-index:50;background:inherit}
+/* o texto fica embaixo sem empurrar a coruja: ela fica no mesmo lugar da coruja das outras esperas */
+.carregando>span{position:absolute;top:calc(50% + 84px);left:0;right:0;text-align:center}
 .carregando::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--fundo)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;background:var(--chip);color:var(--chip-texto);font:700 .72rem/1.5 var(--f-d)}
@@ -425,3 +427,25 @@ dialog h2,.pop-ev b{overflow-wrap:anywhere}
 .conteudo.entra{animation:entra-tela .32s cubic-bezier(.2,.7,.3,1)}
 @keyframes entra-tela{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){.conteudo.entra{animation:none}.conteudo.saindo{opacity:1}}
+
+/* coruja de carregando (o circulo da cabeca anima sozinho, dentro do SVG) */
+.coruja-car{width:110px;height:auto;display:block;box-sizing:content-box}
+.esperando{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;background:none;border:0;padding:0;margin:0;max-width:none;max-height:none;width:auto;height:auto;animation:aparece-espera .2s ease}
+/* a versao escura tem uma margem em volta (o brilho do proprio desenho): um pouco maior, para a coruja ficar do mesmo tamanho */
+.coruja-car.escura{width:128px}
+@keyframes aparece-espera{from{opacity:0}}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.esperando{animation:none}}
+
+/* espaco vazio enquanto um filtro carrega: a coruja aparece se demorar mais que 0,25 s */
+.espera-local{display:grid;place-items:center;padding:36px 0 48px;animation:aparece-espera .2s .25s both}
+@media(prefers-reduced-motion:reduce){.espera-local{animation:none}}
+.cal-nota{margin:12px 0 0;text-align:center;font-size:.82rem;color:var(--suave)}
+
+/* computador: corujas de espera maiores e sempre no mesmo ponto (meio do espaco abaixo dos filtros) */
+@media(min-width:701px){
+  .esperando,.espera-local{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;padding:var(--topo-coruja,0px) 0 120px}   /* o espaco embaixo puxa a coruja um pouco para cima */
+  .coruja-car{width:160px}
+  .coruja-car.escura{width:186px}
+  .carregando>span{top:calc(50% + 112px)}
+}
